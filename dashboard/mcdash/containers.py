@@ -31,7 +31,9 @@ CONFIG_LABEL = "mc-siem-lab.config"
 GAME_PORT = 25565
 # Seconds Docker waits after SIGTERM before killing the server. The server
 # saves the world when it gets SIGTERM; a big world needs more than Docker's
-# default of 10 seconds.
+# default of 10 seconds. The dashboard passes it on every stop, and it's also
+# baked into each container (stop_timeout), so a stop from Docker Desktop, the
+# docker CLI or a Docker shutdown waits just as long.
 STOP_TIMEOUT = 60
 
 
@@ -118,6 +120,8 @@ class WorldContainers:
             # Comes back after a crash or a reboot, but stays down after a stop
             # from the dashboard.
             restart_policy={"Name": "unless-stopped"},
+            # Grace period for any stop, not only the dashboard's (see STOP_TIMEOUT).
+            stop_timeout=STOP_TIMEOUT,
             # Lets `docker attach` reach the server console if ever needed.
             stdin_open=True,
             tty=True,
