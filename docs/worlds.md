@@ -38,6 +38,8 @@ worlds/
 
 **Fixed for every world**, whatever `world.json` says: online mode on (real Microsoft accounts only), whitelist enforced, RCON on with a random per-world password and never published outside Docker, and a `mc-siem-lab.world=<name>` label so the dashboard only ever touches its own containers.
 
+**Stopping saves the world.** A stop sends the server SIGTERM, which makes it save and shut down, and Docker waits up to 60 seconds for that before it kills the server (Docker's own default is 10, too short for a big world). The 60 seconds are set on the container itself, so they hold whether you stop from the dashboard, Docker Desktop, `docker stop` or by shutting Docker down. A container made before this setting existed gets it the next time you press **Start** in the dashboard, which rebuilds it; the world's files aren't touched.
+
 **Ports.** The first world gets `MC_BASE_PORT` (25565), each new one the next free port. Each needs its own playit.gg tunnel.
 
 ## Server software
